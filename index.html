@@ -1,0 +1,723 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Generador aleatorio sin repetición</title>
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(135deg, #0f172a, #1d4ed8, #22c55e);
+      --card-bg: rgba(15, 23, 42, 0.92);
+      --accent: #22c55e;
+      --accent-soft: rgba(34, 197, 94, 0.15);
+      --text-main: #f9fafb;
+      --text-soft: #9ca3af;
+      --border-subtle: rgba(148, 163, 184, 0.4);
+      --shadow-card: 0 20px 40px rgba(15, 23, 42, 0.7);
+      --radius-xl: 24px;
+      --transition-fast: 0.18s ease-out;
+      --transition-medium: 0.25s ease-out;
+    }
+
+
+    * {
+      box-sizing: border-box;
+    }
+
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-image: var(--bg-gradient);
+      background-size: 200% 200%;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text-main);
+      animation: moverFondo 18s ease-in-out infinite alternate;
+      padding: 20px;
+    }
+
+
+    @keyframes moverFondo {
+      0% { background-position: 0% 0%; }
+      100% { background-position: 100% 100%; }
+    }
+
+
+    .card {
+      width: 100%;
+      max-width: 720px;
+      background: var(--card-bg);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-card);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      padding: 24px 26px 26px;
+      backdrop-filter: blur(18px);
+    }
+
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: flex-start;
+      margin-bottom: 18px;
+    }
+
+
+    .title-block h1 {
+      font-size: 1.35rem;
+      margin: 0 0 4px;
+      letter-spacing: 0.02em;
+    }
+
+
+    .title-block p {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--text-soft);
+    }
+
+
+    .pill {
+      font-size: 0.75rem;
+      border-radius: 999px;
+      padding: 4px 10px;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+
+    .pill-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background-color: var(--accent);
+      box-shadow: 0 0 0 6px rgba(34, 197, 94, 0.25);
+    }
+
+
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.2fr);
+      gap: 20px;
+    }
+
+
+    @media (max-width: 720px) {
+      .grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+
+    .panel {
+      border-radius: 18px;
+      border: 1px solid var(--border-subtle);
+      padding: 16px 16px 14px;
+      background: radial-gradient(circle at top left, rgba(148, 163, 184, 0.16), transparent);
+    }
+
+
+    .panel h2 {
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.11em;
+      color: var(--text-soft);
+      margin: 0 0 10px;
+    }
+
+
+    .campos-rango {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+
+    .campo {
+      flex: 1 1 120px;
+      min-width: 0;
+    }
+
+
+    .campo label {
+      display: block;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--text-soft);
+      margin-bottom: 4px;
+    }
+
+
+    .campo input[type="number"] {
+      width: 100%;
+      padding: 7px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      background-color: rgba(15, 23, 42, 0.9);
+      color: var(--text-main);
+      font-size: 0.87rem;
+      outline: none;
+      transition: border-color var(--transition-fast), box-shadow var(--transition-fast), background-color var(--transition-fast), transform var(--transition-fast);
+    }
+
+
+    .campo input[type="number"]:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.3);
+      background-color: rgba(15, 23, 42, 1);
+      transform: translateY(-1px);
+    }
+
+
+    .botonera {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+
+    button {
+      border: none;
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 0.86rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform var(--transition-fast), box-shadow var(--transition-fast), background-color var(--transition-fast), opacity var(--transition-fast);
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+
+    button:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      box-shadow: none;
+      transform: none;
+    }
+
+
+    .btn-primario {
+      background: radial-gradient(circle at top left, #22c55e, #16a34a);
+      color: #052e16;
+      box-shadow: 0 10px 24px rgba(34, 197, 94, 0.5);
+    }
+
+
+    .btn-primario:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 14px 32px rgba(34, 197, 94, 0.6);
+      background: radial-gradient(circle at top left, #4ade80, #16a34a);
+    }
+
+
+    .btn-secundario {
+      background-color: rgba(15, 23, 42, 0.8);
+      color: var(--text-soft);
+      border: 1px solid rgba(148, 163, 184, 0.6);
+    }
+
+
+    .btn-secundario:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.9);
+      background-color: rgba(15, 23, 42, 1);
+    }
+
+
+    .btn-terciario {
+      background-color: rgba(15, 23, 42, 0.7);
+      color: var(--text-soft);
+      border: 1px dashed rgba(148, 163, 184, 0.6);
+      font-size: 0.8rem;
+    }
+
+
+    .btn-terciario:hover:not(:disabled) {
+      background-color: rgba(15, 23, 42, 0.95);
+    }
+
+
+    .resultado-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+
+    .resultado-numero {
+      width: 120px;
+      height: 120px;
+      border-radius: 40px;
+      border: 2px solid rgba(34, 197, 94, 0.4);
+      background: radial-gradient(circle at 30% 20%, rgba(34, 197, 94, 0.35), rgba(15, 23, 42, 0.95));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 1);
+      color: #ecfdf5;
+      position: relative;
+      overflow: hidden;
+    }
+
+
+    .resultado-numero::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at top, rgba(248, 250, 252, 0.21), transparent 60%);
+      opacity: 0.6;
+      pointer-events: none;
+    }
+
+
+    .resultado-numero span {
+      position: relative;
+      z-index: 1;
+    }
+
+
+    .resultado-numero.animar {
+      animation: aparecer 0.35s var(--transition-medium);
+    }
+
+
+    @keyframes aparecer {
+      0% {
+        transform: scale(0.4) translateY(18px);
+        opacity: 0;
+      }
+      60% {
+        transform: scale(1.08) translateY(0);
+        opacity: 1;
+      }
+      100% {
+        transform: scale(1) translateY(0);
+      }
+    }
+
+
+    .mensaje {
+      font-size: 0.82rem;
+      color: var(--text-soft);
+      text-align: center;
+      min-height: 1.1rem;
+    }
+
+
+    .mensaje-fuerte {
+      color: #bbf7d0;
+      font-weight: 500;
+    }
+
+
+    .progreso {
+      margin-top: 10px;
+    }
+
+
+    .progreso-barra {
+      position: relative;
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      overflow: hidden;
+      border: 1px solid rgba(148, 163, 184, 0.6);
+    }
+
+
+    .progreso-barra-inner {
+      position: absolute;
+      inset: 0;
+      width: 0%;
+      background: linear-gradient(90deg, #22c55e, #a3e635);
+      transition: width 0.25s ease-out;
+    }
+
+
+    .progreso-texto {
+      margin-top: 5px;
+      font-size: 0.77rem;
+      color: var(--text-soft);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+
+    .progreso-texto strong {
+      color: #e5e7eb;
+      font-weight: 500;
+    }
+
+
+    .lista-container {
+      margin-top: 6px;
+      padding: 9px 10px;
+      border-radius: 16px;
+      background-color: rgba(15, 23, 42, 0.9);
+      border: 1px dashed rgba(148, 163, 184, 0.6);
+      max-height: 150px;
+      overflow-y: auto;
+      font-family: "JetBrains Mono", "Consolas", "Courier New", monospace;
+      font-size: 0.82rem;
+      line-height: 1.4;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(148, 163, 184, 0.8) rgba(15, 23, 42, 1);
+    }
+
+
+    .lista-container::-webkit-scrollbar {
+      width: 6px;
+    }
+
+
+    .lista-container::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 1);
+    }
+
+
+    .lista-container::-webkit-scrollbar-thumb {
+      background-color: rgba(148, 163, 184, 0.85);
+      border-radius: 999px;
+    }
+
+
+    .lista-placeholder {
+      color: rgba(148, 163, 184, 0.7);
+      font-style: italic;
+    }
+
+
+    .resumen {
+      margin-top: 8px;
+      font-size: 0.78rem;
+      color: var(--text-soft);
+    }
+
+
+    .resumen strong {
+      color: #e5e7eb;
+    }
+
+
+    .footer {
+      margin-top: 14px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      color: rgba(148, 163, 184, 0.8);
+      align-items: center;
+      gap: 8px;
+    }
+
+
+    .footer span {
+      opacity: 0.9;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="card-header">
+      <div class="title-block">
+        <h1>Generador aleatorio de números sin repetición</h1>
+        <p>Define un rango, genera números únicos y visualiza de un vistazo tu progreso.</p>
+      </div>
+      <div class="pill">
+        <div class="pill-dot"></div>
+        <span>Modo presentación</span>
+      </div>
+    </div>
+
+
+    <div class="grid">
+      <!-- Panel izquierdo: configuración -->
+      <div class="panel">
+        <h2>Configuración del rango</h2>
+        <div class="campos-rango">
+          <div class="campo">
+            <label for="minimo">Mínimo</label>
+            <input type="number" id="minimo" value="1" />
+          </div>
+          <div class="campo">
+            <label for="maximo">Máximo</label>
+            <input type="number" id="maximo" value="30" />
+          </div>
+        </div>
+        <div class="botonera">
+          <button id="btnIniciar" class="btn-primario">
+            Establecer rango
+          </button>
+          <button id="btnReiniciar" class="btn-secundario">
+            Reiniciar todo
+          </button>
+        </div>
+
+
+        <div class="progreso">
+          <div class="progreso-barra">
+            <div id="barraProgreso" class="progreso-barra-inner"></div>
+          </div>
+          <div class="progreso-texto">
+            <span id="textoProgresoIzq">Pendiente de establecer rango</span>
+            <span id="textoProgresoDer">0 / 0</span>
+          </div>
+        </div>
+
+
+        <div class="resumen" id="resumenEstado">
+          Define el mínimo y el máximo y, a continuación, utiliza “Establecer rango” para activar el generador.
+        </div>
+      </div>
+
+
+      <!-- Panel derecho: resultado y lista -->
+      <div class="panel">
+        <h2>Generación y seguimiento</h2>
+
+
+        <div class="resultado-wrapper">
+          <button id="btnGenerar" class="btn-primario" disabled>
+            Nuevo número
+          </button>
+
+
+          <div class="resultado-numero" id="resultado">
+            <span>–</span>
+          </div>
+
+
+          <div class="mensaje" id="mensaje"></div>
+
+
+          <button id="btnCopiar" class="btn-terciario" disabled>
+            Copiar lista al portapapeles
+          </button>
+        </div>
+
+
+        <div style="margin-top: 12px; font-size: 0.8rem; color: var(--text-soft);">
+          Números ya generados:
+        </div>
+        <div class="lista-container" id="lista">
+          <span class="lista-placeholder">Todavía no se ha generado ningún número.</span>
+        </div>
+      </div>
+    </div>
+
+
+    <div class="footer">
+      <span>Generador sin repetición para dinámicas en el aula.</span>
+      <span id="footerRango"></span>
+    </div>
+  </div>
+
+
+  <script>
+    let numerosDisponibles = [];
+    let numerosUsados = [];
+    let totalNumeros = 0;
+    let minActual = null;
+    let maxActual = null;
+
+
+    const inputMin = document.getElementById("minimo");
+    const inputMax = document.getElementById("maximo");
+    const btnIniciar = document.getElementById("btnIniciar");
+    const btnGenerar = document.getElementById("btnGenerar");
+    const btnReiniciar = document.getElementById("btnReiniciar");
+    const btnCopiar = document.getElementById("btnCopiar");
+    const resultadoCaja = document.getElementById("resultado");
+    const resultadoSpan = resultadoCaja.querySelector("span");
+    const mensaje = document.getElementById("mensaje");
+    const lista = document.getElementById("lista");
+    const barraProgreso = document.getElementById("barraProgreso");
+    const textoProgresoIzq = document.getElementById("textoProgresoIzq");
+    const textoProgresoDer = document.getElementById("textoProgresoDer");
+    const resumenEstado = document.getElementById("resumenEstado");
+    const footerRango = document.getElementById("footerRango");
+
+
+    function actualizarProgreso() {
+      const usados = numerosUsados.length;
+      const restantes = numerosDisponibles.length;
+
+
+      if (totalNumeros === 0) {
+        barraProgreso.style.width = "0%";
+        textoProgresoIzq.textContent = "Pendiente de establecer rango";
+        textoProgresoDer.textContent = "0 / 0";
+        footerRango.textContent = "";
+        return;
+      }
+
+
+      const porcentaje = (usados / totalNumeros) * 100;
+      barraProgreso.style.width = porcentaje + "%";
+      textoProgresoIzq.textContent = restantes === 0
+        ? "Rango completado."
+        : `Quedan ${restantes} número(s) por generar.`;
+      textoProgresoDer.textContent = `${usados} / ${totalNumeros}`;
+      footerRango.textContent = `Rango actual: ${minActual} – ${maxActual} (${totalNumeros} valores posibles).`;
+    }
+
+
+    function pintarLista() {
+      if (numerosUsados.length === 0) {
+        lista.innerHTML = '<span class="lista-placeholder">Todavía no se ha generado ningún número.</span>';
+        btnCopiar.disabled = true;
+        return;
+      }
+
+
+      const formateado = numerosUsados.join(" · ");
+      lista.textContent = formateado;
+      btnCopiar.disabled = false;
+    }
+
+
+    function inicializarRango() {
+      const min = parseInt(inputMin.value, 10);
+      const max = parseInt(inputMax.value, 10);
+
+
+      if (isNaN(min) || isNaN(max)) {
+        alert("Introduce valores numéricos válidos para mínimo y máximo.");
+        return;
+      }
+
+
+      if (min > max) {
+        alert("El valor mínimo no puede ser mayor que el máximo.");
+        return;
+      }
+
+
+      numerosDisponibles = [];
+      numerosUsados = [];
+      for (let i = min; i <= max; i++) {
+        numerosDisponibles.push(i);
+      }
+
+
+      totalNumeros = numerosDisponibles.length;
+      minActual = min;
+      maxActual = max;
+
+
+      resultadoSpan.textContent = "–";
+      mensaje.textContent = `Rango establecido de ${min} a ${max}. Pulsa “Nuevo número” para comenzar.`;
+      mensaje.classList.remove("mensaje-fuerte");
+      pintarLista();
+      actualizarProgreso();
+      resumenEstado.innerHTML = `Rango activo: <strong>${min}</strong> a <strong>${max}</strong>. Cada número se generará solo una vez.`;
+      btnGenerar.disabled = false;
+    }
+
+
+    function generarNumero() {
+      if (numerosDisponibles.length === 0) {
+        mensaje.textContent = "Ya han salido todos los números del rango.";
+        mensaje.classList.add("mensaje-fuerte");
+        btnGenerar.disabled = true;
+        actualizarProgreso();
+        return;
+      }
+
+
+      const indice = Math.floor(Math.random() * numerosDisponibles.length);
+      const numero = numerosDisponibles[indice];
+
+
+      numerosDisponibles.splice(indice, 1);
+      numerosUsados.push(numero);
+
+
+      resultadoCaja.classList.remove("animar");
+      // Forzar reflujo para reiniciar la animación
+      void resultadoCaja.offsetWidth;
+      resultadoSpan.textContent = numero;
+      resultadoCaja.classList.add("animar");
+
+
+      const restantes = numerosDisponibles.length;
+      mensaje.textContent = restantes === 0
+        ? "Acabas de completar el rango. No quedan más números por generar."
+        : `Has generado ${numerosUsados.length} de ${totalNumeros} número(s). Quedan ${restantes}.`;
+      mensaje.classList.toggle("mensaje-fuerte", restantes === 0);
+
+
+      pintarLista();
+      actualizarProgreso();
+
+
+      if (restantes === 0) {
+        btnGenerar.disabled = true;
+      }
+    }
+
+
+    function reiniciarTodo() {
+      numerosDisponibles = [];
+      numerosUsados = [];
+      totalNumeros = 0;
+      minActual = null;
+      maxActual = null;
+
+
+      resultadoSpan.textContent = "–";
+      mensaje.textContent = "";
+      mensaje.classList.remove("mensaje-fuerte");
+      lista.innerHTML = '<span class="lista-placeholder">Todavía no se ha generado ningún número.</span>';
+      btnGenerar.disabled = true;
+      btnCopiar.disabled = true;
+      resumenEstado.textContent = "Define el mínimo y el máximo y, a continuación, utiliza “Establecer rango” para activar el generador.";
+      barraProgreso.style.width = "0%";
+      textoProgresoIzq.textContent = "Pendiente de establecer rango";
+      textoProgresoDer.textContent = "0 / 0";
+      footerRango.textContent = "";
+    }
+
+
+    function copiarLista() {
+      if (numerosUsados.length === 0) return;
+      const texto = numerosUsados.join(", ");
+      navigator.clipboard.writeText(texto).then(() => {
+        const anterior = mensaje.textContent;
+        mensaje.textContent = "Lista copiada al portapapeles.";
+        mensaje.classList.add("mensaje-fuerte");
+        setTimeout(() => {
+          mensaje.textContent = anterior;
+          mensaje.classList.remove("mensaje-fuerte");
+        }, 1500);
+      }).catch(() => {
+        alert("No se ha podido copiar la lista. Comprueba los permisos del navegador.");
+      });
+    }
+
+
+    btnIniciar.addEventListener("click", inicializarRango);
+    btnGenerar.addEventListener("click", generarNumero);
+    btnReiniciar.addEventListener("click", reiniciarTodo);
+    btnCopiar.addEventListener("click", copiarLista);
+  </script>
+</body>
+</html>
